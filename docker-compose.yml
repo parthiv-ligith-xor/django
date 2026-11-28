@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Local development stack: PostgreSQL + the Django app.
+#   docker compose up --build
+#
+# The database data is stored in a NAMED VOLUME (postgres_data) so it survives
+# container restarts / recreation.
+# ---------------------------------------------------------------------------
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-goalsdb}
+      POSTGRES_USER: ${POSTGRES_USER:-goalsuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-goalspass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Host port 5433 to avoid clashing with a PostgreSQL already running on
+      # the machine. The web container talks to this service internally over
+      # the compose network (host "db"), so this mapping is only for DB clients.
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-goalsuser} -d ${POSTGRES_DB:-goalsdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    image: ${DOCKERHUB_USERNAME:-yourdockerhubuser}/learntrack:latest
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network the database is reachable as "db".
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

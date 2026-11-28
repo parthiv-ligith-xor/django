@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Deployment stack. Uses the IMAGE PUBLISHED TO DOCKER HUB (no local build)
+# and a persistent named volume for the database.
+#
+#   1. Build & push the image once:  docker compose build && docker compose push
+#      (or: docker build -t <user>/learntrack:1.0 . && docker push <user>/learntrack:1.0)
+#   2. On the server:  docker compose -f docker-compose.deploy.yml up -d
+#
+# Point your reverse proxy / TLS terminator at web:8000.
+# ---------------------------------------------------------------------------
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-goalsdb}
+      POSTGRES_USER: ${POSTGRES_USER:-goalsuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-goalspass}
+    volumes:
+      # Persistent storage: the database lives here and is NOT lost on redeploy.
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-goalsuser} -d ${POSTGRES_DB:-goalsdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: ${DOCKERHUB_USERNAME:-yourdockerhubuser}/learntrack:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

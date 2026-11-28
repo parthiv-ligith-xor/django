@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ goal.topic }} · LearnTrack{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>Delete goal</h1>
+    <p>
+      Are you sure you want to delete <strong>"{{ goal.topic }}"</strong>?
+      This cannot be undone.
+    </p>
+    {# Deletion is a POST request protected by CSRF; no destructive GET links. #}
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn danger" type="submit">Yes, delete</button>
+      <a class="btn secondary" href="{% url 'goal-detail' goal.pk %}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

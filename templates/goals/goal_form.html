@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit goal{% else %}New goal{% endif %} · LearnTrack{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>{% if is_edit %}Edit goal{% else %}New learning goal{% endif %}</h1>
+
+    {# Non-field errors (e.g. validation issues not tied to one field). #}
+    {% if form.non_field_errors %}
+      <ul class="errorlist">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <table class="form-table">
+        {% for field in form %}
+          <tr>
+            <th>{{ field.label_tag }}</th>
+            <td>
+              {{ field }}
+              {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+              {% if field.errors %}
+                <ul class="errorlist">
+                  {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+      <p>
+        <button class="btn" type="submit">{% if is_edit %}Save changes{% else %}Create goal{% endif %}</button>
+        <a class="btn secondary" href="{% if is_edit %}{% url 'goal-detail' goal.pk %}{% else %}{% url 'goal-list' %}{% endif %}">Cancel</a>
+      </p>
+    </form>
+  </div>
+{% endblock %}

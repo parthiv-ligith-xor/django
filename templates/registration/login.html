@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in · LearnTrack{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>Log in</h1>
+    {# LoginView posts back to this same URL; CSRF token protects the form. #}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="muted">No account yet? <a href="{% url 'signup' %}">Sign up here</a>.</p>
+  </div>
+{% endblock %}

@@ -1,0 +1,2 @@
+# Force LF line endings for shell scripts (important when editing on Windows).
+*.sh text eol=lf

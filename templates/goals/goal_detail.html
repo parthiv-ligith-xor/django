@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.topic }} · LearnTrack{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>
+      {{ goal.topic }}
+      <span class="badge {{ goal.status }}">{{ goal.get_status_display }}</span>
+      {% if goal.is_overdue %}<span class="badge overdue">Overdue</span>{% endif %}
+    </h1>
+
+    <p>{{ goal.description|default:"No description provided."|linebreaksbr }}</p>
+
+    <table class="form-table">
+      <tr><th>Target date</th><td>{{ goal.target_date }}</td></tr>
+      <tr><th>Status</th><td>{{ goal.get_status_display }}</td></tr>
+      <tr><th>Created</th><td>{{ goal.created_at }}</td></tr>
+      <tr><th>Last updated</th><td>{{ goal.updated_at }}</td></tr>
+    </table>
+
+    <p>
+      <a class="btn secondary" href="{% url 'goal-update' goal.pk %}">Edit</a>
+      <a class="btn danger" href="{% url 'goal-delete' goal.pk %}">Delete</a>
+      <a class="btn secondary" href="{% url 'goal-list' %}">Back to list</a>
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Change history</h2>
+    <p class="muted">Recorded automatically by Django signals.</p>
+    {% for log in goal.change_logs.all %}
+      <div class="goal">
+        <div>
+          <strong>{{ log.get_action_display }}</strong>
+          <span class="muted">— {{ log.detail }}</span>
+        </div>
+        <div class="muted">{{ log.created_at }}</div>
+      </div>
+    {% empty %}
+      <p class="muted">No changes recorded yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
