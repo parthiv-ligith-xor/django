@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}My goals · LearnTrack{% endblock %}
+{% block title %}My goals · SkillPath{% endblock %}
 {% block content %}
 
   <div class="card">
+    <div class="eyebrow">Dashboard</div>
     <h1>My learning goals</h1>
     <p class="muted">
       Signed in as <strong>{{ user.username }}</strong>. You only ever see your own goals.
@@ -13,44 +14,50 @@
       <div class="stat"><div class="num">{{ summary.total }}</div><div class="lbl">Total</div></div>
       <div class="stat"><div class="num">{{ summary.not_started }}</div><div class="lbl">Not started</div></div>
       <div class="stat"><div class="num">{{ summary.in_progress }}</div><div class="lbl">In progress</div></div>
-      <div class="stat"><div class="num">{{ summary.completed }}</div><div class="lbl">Completed</div></div>
-      <div class="stat"><div class="num">{{ summary.overdue }}</div><div class="lbl">Overdue</div></div>
+      <div class="stat completed"><div class="num">{{ summary.completed }}</div><div class="lbl">Completed</div></div>
+      <div class="stat overdue"><div class="num">{{ summary.overdue }}</div><div class="lbl">Overdue</div></div>
       <div class="stat"><div class="num">{{ summary.completion_percent }}%</div><div class="lbl">Completion</div></div>
+    </div>
+    <div class="progress" title="{{ summary.completion_percent }}% complete">
+      <span style="width: {{ summary.completion_percent }}%"></span>
     </div>
   </div>
 
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0">Goals</h2>
+    <div class="row">
+      <h2>Goals</h2>
       <a class="btn" href="{% url 'goal-create' %}">+ New goal</a>
     </div>
-    <hr style="border:none; border-top:1px solid #eef1f5; margin:12px 0;">
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
 
     {# Loop over the user's goals; show an empty state when there are none. #}
     {% for goal in goals %}
       <div class="goal">
         <div>
           <div>
-            <a href="{% url 'goal-detail' goal.pk %}"><strong>{{ goal.topic }}</strong></a>
+            <a class="topic" href="{% url 'goal-detail' goal.pk %}">{{ goal.topic }}</a>
             <span class="badge {{ goal.status }}">{{ goal.get_status_display }}</span>
             {# Overdue label: target date passed and not completed. #}
             {% if goal.is_overdue %}
               <span class="badge overdue">Overdue</span>
             {% endif %}
           </div>
-          <div class="muted">Target: {{ goal.target_date }}</div>
+          <div class="goal-meta">Target: {{ goal.target_date }}</div>
         </div>
-        <div style="white-space:nowrap;">
+        <div class="actions">
           <a class="btn secondary" href="{% url 'goal-update' goal.pk %}">Edit</a>
           <a class="btn danger" href="{% url 'goal-delete' goal.pk %}">Delete</a>
         </div>
       </div>
     {% empty %}
       {# Empty state #}
-      <p class="muted" style="text-align:center; padding:24px 0;">
-        You have no goals yet. 🎯<br>
-        <a href="{% url 'goal-create' %}">Create your first learning goal</a>.
-      </p>
+      <div class="empty">
+        <span class="big" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.2 5.6.7-4.1 3.8 1 5.6L12 15.9 7.1 18.3l1-5.6L4 8.9l5.6-.7z"/></svg>
+        </span>
+        <h3>No goals yet</h3>
+        Start your learning journey — <a href="{% url 'goal-create' %}">create your first goal</a>.
+      </div>
     {% endfor %}
   </div>
 

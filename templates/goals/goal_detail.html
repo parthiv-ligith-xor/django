@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ goal.topic }} · LearnTrack{% endblock %}
+{% block title %}{{ goal.topic }} · SkillPath{% endblock %}
 {% block content %}
   <div class="card">
+    <div class="eyebrow">Goal details</div>
     <h1>
       {{ goal.topic }}
       <span class="badge {{ goal.status }}">{{ goal.get_status_display }}</span>
@@ -10,14 +11,14 @@
 
     <p>{{ goal.description|default:"No description provided."|linebreaksbr }}</p>
 
-    <table class="form-table">
+    <table class="form-table detail">
       <tr><th>Target date</th><td>{{ goal.target_date }}</td></tr>
       <tr><th>Status</th><td>{{ goal.get_status_display }}</td></tr>
       <tr><th>Created</th><td>{{ goal.created_at }}</td></tr>
       <tr><th>Last updated</th><td>{{ goal.updated_at }}</td></tr>
     </table>
 
-    <p>
+    <p style="margin-top:16px;">
       <a class="btn secondary" href="{% url 'goal-update' goal.pk %}">Edit</a>
       <a class="btn danger" href="{% url 'goal-delete' goal.pk %}">Delete</a>
       <a class="btn secondary" href="{% url 'goal-list' %}">Back to list</a>
@@ -33,10 +34,10 @@
           <strong>{{ log.get_action_display }}</strong>
           <span class="muted">— {{ log.detail }}</span>
         </div>
-        <div class="muted">{{ log.created_at }}</div>
+        <div class="goal-meta">{{ log.created_at }}</div>
       </div>
     {% empty %}
-      <p class="muted">No changes recorded yet.</p>
+      <div class="empty">No changes recorded yet.</div>
     {% endfor %}
   </div>
 {% endblock %}

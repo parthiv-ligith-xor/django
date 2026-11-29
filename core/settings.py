@@ -86,19 +86,31 @@ TEMPLATES = [
 WSGI_APPLICATION = "core.wsgi.application"
 
 # ---------------------------------------------------------------------------
-# Database - PostgreSQL (connection details come from the environment)
+# Database
+#
+# Default: PostgreSQL (used by Docker and production).
+# Optional: set USE_SQLITE=True in .env to run from a single local file with
+# NO database server installed - handy on a locked-down laptop.
 # ---------------------------------------------------------------------------
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "goalsdb"),
-        "USER": os.getenv("POSTGRES_USER", "goalsuser"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "goalspass"),
-        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+if env_bool("USE_SQLITE", default=False):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB", "goalsdb"),
+            "USER": os.getenv("POSTGRES_USER", "goalsuser"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "goalspass"),
+            "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
+    }
 
 # ---------------------------------------------------------------------------
 # Authentication

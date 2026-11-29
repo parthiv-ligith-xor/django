@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Log in · LearnTrack{% endblock %}
+{% block title %}Log in · SkillPath{% endblock %}
 {% block content %}
-  <div class="card">
+  <div class="card" style="max-width:440px;margin:40px auto;">
+    <div class="eyebrow">Welcome back</div>
     <h1>Log in</h1>
     {# LoginView posts back to this same URL; CSRF token protects the form. #}
     <form method="post">

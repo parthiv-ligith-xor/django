@@ -34,6 +34,8 @@ services:
       # Inside the compose network the database is reachable as "db".
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
+      # Always use PostgreSQL in Docker, even if .env enables SQLite for local runs.
+      USE_SQLITE: "False"
     ports:
       - "8000:8000"
     depends_on:
